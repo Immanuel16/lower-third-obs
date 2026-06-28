@@ -88,29 +88,28 @@
     </div>
 
     <script>
-        const element = document.getElementById('lower-third');
-        const textLagu = document.getElementById('text-lagu');
-        const textArtist = document.getElementById('text-artist');
+    const element = document.getElementById('lower-third');
+    const textLagu = document.getElementById('text-lagu');
+    const textArtist = document.getElementById('text-artist');
 
-        // Membuat jalur komunikasi "Radio" bernama music_channel
-        const channel = new BroadcastChannel('music_channel');
+    function triggerOverlay(lagu, artist) {
+        textLagu.innerText = lagu;
+        textArtist.innerText = artist;
 
-        // Dengerin kiriman lagu dari panel kontrol
-        channel.onmessage = (event) => {
-            const data = event.data;
-            
-            // Update teks
-            textLagu.innerText = data.lagu;
-            textArtist.innerText = data.artist;
+        element.className = 'show';
+        
+        setTimeout(() => {
+            element.className = 'hide';
+        }, 6000); 
+    }
 
-            // Jalankan animasi masuk
-            element.className = 'show';
-            
-            // Sembunyi otomatis setelah 6 detik
-            setTimeout(() => {
-                element.className = 'hide';
-            }, 6000);
-        };
-    </script>
+    // Menggunakan event 'storage' (Sangat ampuh di OBS asal sudah HTTPS/Vercel)
+    window.addEventListener('storage', (event) => {
+        if (event.key === 'music_lt_trigger') {
+            const data = JSON.parse(event.newValue);
+            triggerOverlay(data.lagu, data.artist);
+        }
+    });
+</script>
 </body>
 </html>

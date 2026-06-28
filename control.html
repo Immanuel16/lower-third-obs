@@ -69,19 +69,19 @@
     <button onclick="kirimKeStream()">Tampilkan Lagu</button>
 
     <script>
-        // Membuat koneksi ke jalur "Radio" yang sama
-        const channel = new BroadcastChannel('music_channel');
+    function kirimKeStream() {
+        const laguVal = document.getElementById('input-lagu').value || "Unknown Track";
+        const artistVal = document.getElementById('input-artist').value || "Unknown Artist";
 
-        function kirimKeStream() {
-            const laguVal = document.getElementById('input-lagu').value || "Unknown Track";
-            const artistVal = document.getElementById('input-artist').value || "Unknown Artist";
+        const payload = {
+            lagu: laguVal,
+            artist: artistVal,
+            timestamp: Date.now() // Timestamp wajib agar storage selalu mendeteksi perubahan data baru
+        };
 
-            // Kirim datanya langsung lewat udara (Broadcast)
-            channel.postMessage({
-                lagu: laguVal,
-                artist: artistVal
-            });
-        }
-    </script>
+        // Simpan ke localStorage dengan domain Vercel lo
+        localStorage.setItem('music_lt_trigger', JSON.stringify(payload));
+    }
+</script>
 </body>
 </html>
