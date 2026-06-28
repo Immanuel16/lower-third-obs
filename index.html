@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Music Lower Third</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: transparent;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #lower-third {
+            position: absolute;
+            bottom: 50px;
+            left: 50px;
+            display: flex;
+            align-items: center;
+            height: 65px;
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* STATE ANIMASI */
+        #lower-third.hide {
+            transform: translateY(40px);
+            opacity: 0;
+        }
+
+        #lower-third.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Kotak Ikon Musik */
+        .music-icon {
+            background: linear-gradient(135deg, #1db954, #191414);
+            width: 65px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            border-radius: 12px 0 0 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        /* Kotak Teks */
+        .content-box {
+            background: rgba(25, 25, 25, 0.9);
+            backdrop-filter: blur(12px);
+            padding: 0 25px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-radius: 0 12px 12px 0;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-left: none;
+            min-width: 200px;
+        }
+
+        .main-text {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .sub-text {
+            color: #1db954;
+            font-size: 13px;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="lower-third" class="hide">
+        <div class="music-icon">🎵</div>
+        <div class="content-box">
+            <div id="text-lagu" class="main-text">Judul Lagu</div>
+            <div id="text-artist" class="sub-text">Nama Artist</div>
+        </div>
+    </div>
+
+    <script>
+        const element = document.getElementById('lower-third');
+        const textLagu = document.getElementById('text-lagu');
+        const textArtist = document.getElementById('text-artist');
+
+        // Membuat jalur komunikasi "Radio" bernama music_channel
+        const channel = new BroadcastChannel('music_channel');
+
+        // Dengerin kiriman lagu dari panel kontrol
+        channel.onmessage = (event) => {
+            const data = event.data;
+            
+            // Update teks
+            textLagu.innerText = data.lagu;
+            textArtist.innerText = data.artist;
+
+            // Jalankan animasi masuk
+            element.className = 'show';
+            
+            // Sembunyi otomatis setelah 6 detik
+            setTimeout(() => {
+                element.className = 'hide';
+            }, 6000);
+        };
+    </script>
+</body>
+</html>
