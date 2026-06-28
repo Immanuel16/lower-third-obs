@@ -2,27 +2,28 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Music Controller</title>
+    <title>Music Controller - Color Picker Edition</title>
     <style>
         body {
             background-color: #181818;
             color: #fff;
-            font-family: 'Segoe UI', sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             padding: 15px;
             margin: 0;
         }
         .form-group {
-            margin-bottom: 12px;
+            margin-bottom: 15px;
         }
         label {
             display: block;
             font-size: 11px;
             text-transform: uppercase;
-            margin-bottom: 5px;
-            color: #888;
+            margin-bottom: 6px;
+            color: #aaa;
             letter-spacing: 1px;
+            font-weight: bold;
         }
-        input {
+        input[type="text"] {
             width: 100%;
             padding: 10px;
             background: #282828;
@@ -30,22 +31,49 @@
             color: #fff;
             border-radius: 6px;
             box-sizing: border-box;
+            font-size: 14px;
         }
-        input:focus {
+        input[type="text"]:focus {
             border-color: #1db954;
             outline: none;
         }
+        /* Style khusus untuk Kotak Pilih Warna */
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 45px;
+            height: 40px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid #404040;
+            border-radius: 6px;
+        }
         button {
             width: 100%;
-            padding: 12px;
+            padding: 14px;
             background: #1db954;
             border: none;
             color: white;
             font-weight: bold;
+            font-size: 13px;
             border-radius: 6px;
             cursor: pointer;
             margin-top: 5px;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: background 0.2s;
         }
         button:hover {
             background: #1ed760;
@@ -54,11 +82,11 @@
 </head>
 <body>
 
-    <h4 style="margin-top:0; color:#1db954; margin-bottom: 15px;">🎵 NOW PLAYING CONTROL</h4>
+    <h4 style="margin-top:0; color:#1db954; margin-bottom: 20px; letter-spacing: 0.5px;">🎵 NOW PLAYING CONTROLLER</h4>
     
     <div class="form-group">
         <label>Judul Lagu</label>
-        <input type="text" id="input-lagu" placeholder="Contoh: Starboy">
+        <input type="text" id="input-lagu" placeholder="Contoh: Blinding Lights">
     </div>
 
     <div class="form-group">
@@ -66,22 +94,31 @@
         <input type="text" id="input-artist" placeholder="Contoh: The Weeknd">
     </div>
 
+    <div class="form-group">
+        <label>Warna Tema Aksesoris</label>
+        <div class="color-picker-wrapper">
+            <input type="color" id="input-warna" value="#1db954">
+            <span style="font-size: 13px; color: #888;">Klik kotak untuk ubah warna neon</span>
+        </div>
+    </div>
+
     <button onclick="kirimKeStream()">Tampilkan Lagu</button>
 
     <script>
-    function kirimKeStream() {
-        const laguVal = document.getElementById('input-lagu').value || "Unknown Track";
-        const artistVal = document.getElementById('input-artist').value || "Unknown Artist";
+        function kirimKeStream() {
+            const laguVal = document.getElementById('input-lagu').value || "Unknown Track";
+            const artistVal = document.getElementById('input-artist').value || "Unknown Artist";
+            const warnaVal = document.getElementById('input-warna').value; // Mengambil nilai HEX warna
 
-        const payload = {
-            lagu: laguVal,
-            artist: artistVal,
-            timestamp: Date.now() // Timestamp wajib agar storage selalu mendeteksi perubahan data baru
-        };
+            const payload = {
+                lagu: laguVal,
+                artist: artistVal,
+                warna: warnaVal, // Masuk ke dalam pengiriman data
+                timestamp: Date.now()
+            };
 
-        // Simpan ke localStorage dengan domain Vercel lo
-        localStorage.setItem('music_lt_trigger', JSON.stringify(payload));
-    }
-</script>
+            localStorage.setItem('music_lt_trigger', JSON.stringify(payload));
+        }
+    </script>
 </body>
 </html>
