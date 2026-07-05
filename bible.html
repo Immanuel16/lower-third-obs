@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bible Verse Overlay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: transparent;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center; /* Rata tengah bawah layar */
+            align-items: flex-end;
+            height: 100vh;
+        }
+
+        #verse-box {
+            margin-bottom: 60px;
+            background: rgba(15, 15, 15, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 20px 40px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            max-width: 800px; /* Batasi lebar biar rapi */
+            text-align: center;
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.6));
+        }
+
+        #verse-box.hide {
+            transform: translateY(40px) scale(0.95);
+            opacity: 0;
+        }
+
+        #verse-box.show {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .isi-ayat {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .pasal-ayat {
+            /* Warna dinamis dari color picker */
+            color: #ffaa00; 
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="verse-box" class="hide">
+        <div id="text-isi" class="isi-ayat">"Sebab Aku ini mengetahui rancangan-rancangan apa yang ada pada-Ku mengenai kamu, demikianlah firman TUHAN."</div>
+        <div id="text-pasal" class="pasal-ayat">Yeremia 29:11</div>
+    </div>
+
+    <script>
+        const box = document.getElementById('verse-box');
+        const textIsi = document.getElementById('text-isi');
+        const textPasal = document.getElementById('text-pasal');
+
+        function triggerVerse(isi, pasal, warna) {
+            textIsi.innerText = `"${isi}"`;
+            textPasal.innerText = pasal;
+            textPasal.style.color = warna;
+            box.style.borderTop = `4px solid ${warna}`; // Tambah aksen garis warna di atas kotak
+
+            box.className = 'show';
+            
+            // Ayat biasanya dibaca lebih lama, set tampil 10 detik
+            setTimeout(() => {
+                box.className = 'hide';
+            }, 10000);
+        }
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'bible_lt_trigger') {
+                const data = JSON.parse(event.newValue);
+                triggerVerse(data.isi, data.pasal, data.warna);
+            }
+        });
+    </script>
+</body>
+</html>

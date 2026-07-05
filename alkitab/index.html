@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alkitab TB — Kontrol Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght=600;700&family=DM+Sans:wght=300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --panel: #17171e;
+    --border: #2a2a38;
+    --accent: #c9a84c;
+    --accent2: #e8c96d;
+    --text: #e8e4dc;
+    --muted: #7a7890;
+    --red: #e05252;
+    --green: #52c87a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+  .logo span { color: var(--muted); font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 300; }
+  .status-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--muted); margin-left: auto;
+    transition: background 0.3s;
+    box-shadow: 0 0 0 0 transparent;
+  }
+  .status-dot.live {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 6px var(--green); }
+    50% { box-shadow: 0 0 16px var(--green); }
+  }
+  .status-label { font-size: 12px; color: var(--muted); margin-left: 8px; }
+
+  .main { display: grid; grid-template-columns: 360px 1fr; gap: 0; flex: 1; }
+
+  /* LEFT PANEL */
+  .left {
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    height: calc(100vh - 73px);
+    overflow: hidden;
+  }
+  .section-title {
+    font-size: 10px; font-weight: 600; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase;
+    padding: 20px 24px 12px;
+  }
+
+  /* Search */
+  .search-box {
+    padding: 0 16px 16px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    background: #1e1e28;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 40px 12px 16px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box .icon { position: absolute; right: 28px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; pointer-events: none; }
+
+  /* Book selector */
+  .selector-row { display: flex; gap: 8px; padding: 0 16px 12px; }
+  select {
+    flex: 1;
+    background: #1e1e28;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  select:focus { border-color: var(--accent); }
+
+  /* Results */
+  .results-list {
+    flex: 1; overflow-y: auto;
+    padding: 0 16px 16px;
+  }
+  .results-list::-webkit-scrollbar { width: 4px; }
+  .results-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .verse-item {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: #1a1a22;
+  }
+  .verse-item:hover { border-color: var(--accent); background: #1f1f2b; }
+  .verse-item.selected { border-color: var(--accent); background: #23201a; }
+  .verse-ref {
+    font-size: 11px; font-weight: 600; letter-spacing: 1px;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 6px;
+  }
+  .verse-text {
+    font-size: 13px; color: var(--text); line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* RIGHT PANEL */
+  .right { display: flex; flex-direction: column; padding: 24px 32px; gap: 20px; overflow-y: auto; }
+
+  /* Preview */
+  .preview-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 12px;
+  }
+  .preview-screen {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .lower-third-preview {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.4s;
+    transform: translateY(100%); opacity: 0;
+  }
+  .lower-third-preview.visible { transform: translateY(0); opacity: 1; }
+  
+  .lt-inner {
+    background: linear-gradient(to right, rgba(10,10,15,0.97) 0%, rgba(10,10,15,0.90) 80%, transparent 100%);
+    border-top: 2px solid var(--accent);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .lt-logo {
+    width: 55px;
+    height: 55px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid rgba(201, 168, 76, 0.3);
+    flex-shrink: 0;
+  }
+  .lt-content {
+    flex: 1;
+  }
+  .lt-ref { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+  .lt-text { font-family: 'Playfair Display', serif; font-size: 13px; color: #fff; line-height: 1.55; }
+
+  /* Selected verse panel */
+  .verse-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+  .verse-panel .big-ref {
+    font-size: 13px; font-weight: 600; letter-spacing: 1.5px;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 10px;
+  }
+  .verse-panel .big-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; line-height: 1.65; color: var(--text);
+  }
+  .verse-panel.empty .big-text { color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 14px; font-style: italic; }
+
+  /* Controls */
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    padding: 13px 24px; border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.5px; cursor: pointer; border: none;
+    transition: all 0.15s; display: flex; align-items: center; gap: 8px;
+  }
+  .btn-show {
+    background: var(--accent); color: #0f0f13;
+    flex: 1;
+  }
+  .btn-show:hover { background: var(--accent2); }
+  .btn-hide {
+    background: transparent; color: var(--red);
+    border: 1px solid var(--red);
+  }
+  .btn-hide:hover { background: rgba(224,82,82,0.1); }
+  .btn-clear {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-clear:hover { color: var(--text); border-color: var(--muted); }
+
+  /* Settings & Theme */
+  .settings-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .setting-item { display: flex; align-items: center; gap: 10px; }
+  .setting-item label { font-size: 12px; color: var(--muted); }
+  .setting-item input[type=number] {
+    width: 60px;
+    background: #1e1e28; border: 1px solid var(--border);
+    color: var(--text); padding: 7px 10px;
+    border-radius: 6px; font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+  }
+  .theme-opts { display: flex; gap: 8px; }
+  .theme-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: 0.2s; }
+  .theme-btn.active { border-color: var(--accent); transform: scale(1.15); }
+
+  /* Queue */
+  .queue-list { display: flex; flex-direction: column; gap: 6px; }
+  .queue-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    background: #1a1a22; border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; transition: 0.15s;
+  }
+  .queue-item:hover { border-color: var(--accent); }
+  .queue-num { font-size: 11px; color: var(--muted); min-width: 18px; }
+  .queue-ref { font-size: 12px; color: var(--accent); font-weight: 600; min-width: 100px; }
+  .queue-preview { font-size: 12px; color: var(--muted); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .queue-del { font-size: 16px; color: var(--muted); padding: 2px 4px; border: none; background: none; cursor: pointer; color: var(--red); opacity: 0.5; }
+  .queue-del:hover { opacity: 1; }
+  .empty-state { font-size: 13px; color: var(--muted); font-style: italic; padding: 8px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✝ Alkitab TB <span>— Kontrol Panel OBS</span></div>
+  <div class="status-dot" id="statusDot"></div>
+  <div class="status-label" id="statusLabel">Overlay tidak aktif</div>
+</header>
+
+<div class="main">
+  <!-- LEFT: Search & Results -->
+  <div class="left">
+    <div class="section-title">Cari Ayat</div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Contoh: Yoh 3 1-10 atau Yoh 3 1 10" />
+      <span class="icon">🔍</span>
+    </div>
+    <div class="selector-row">
+      <select id="bookSelect"><option value="">— Semua Kitab —</option></select>
+      <select id="chapterSelect" disabled><option value="">Pasal</option></select>
+      <select id="verseSelect" disabled><option value="">Ayat</option></select>
+    </div>
+    <div class="results-list" id="resultsList">
+      <div class="empty-state">Pilih kitab/pasal/ayat atau ketik kata kunci untuk mencari.</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Preview & Controls -->
+  <div class="right">
+    <div>
+      <div class="preview-label">Preview Overlay (16:9)</div>
+      <div class="preview-screen">
+        <div class="lower-third-preview" id="ltPreview">
+          <div class="lt-inner">
+            <img src="LOGO RAYON.png" alt="Logo" class="lt-logo" onerror="this.style.display='none'">
+            <div class="lt-content">
+              <div class="lt-ref" id="ltRef">—</div>
+              <div class="lt-text" id="ltText">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="verse-panel empty" id="versePanel">
+      <div class="big-ref" id="bigRef">Belum ada ayat dipilih</div>
+      <div class="big-text" id="bigText">Pilih ayat dari panel kiri untuk menampilkan di sini.</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-show" onclick="showOverlay()">▶ Tampilkan Ke OBS</button>
+      <button class="btn btn-hide" onclick="hideOverlay()">✕ Sembunyikan</button>
+      <button class="btn btn-clear" onclick="addToQueue()">＋ Tambah ke Queue</button>
+    </div>
+
+    <div class="settings-row">
+      <div class="setting-item">
+        <label>Auto-hide (detik):</label>
+        <input type="number" id="autoHideSec" value="0" min="0" max="60">
+      </div>
+      <div class="setting-item">
+        <label>Tema overlay:</label>
+        <div class="theme-opts">
+          <div class="theme-btn active" style="background:linear-gradient(135deg,#0a0a0f,#1a1610)" data-theme="dark" onclick="setTheme('dark',this)"></div>
+          <div class="theme-btn" style="background:linear-gradient(135deg,#1a1030,#0d0820)" data-theme="purple" onclick="setTheme('purple',this)"></div>
+          <div class="theme-btn" style="background:linear-gradient(135deg,#0a1a0f,#081510)" data-theme="forest" onclick="setTheme('forest',this)"></div>
+          <div class="theme-btn" style="background:linear-gradient(135deg,#f0ede8,#e0dcd4)" data-theme="light" onclick="setTheme('light',this)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="preview-label">Queue Ayat</div>
+      <div class="queue-list" id="queueList">
+        <div class="empty-state" id="queueEmpty">Queue kosong. Tambahkan ayat untuk urutan ibadah.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let alkitab = null; let selectedVerse = null; let queue = []; let currentTheme = 'dark'; let autoHideTimer = null;
+
+async function loadData() {
+  try {
+    const r = await fetch('alkitab-tb.json');
+    alkitab = await r.json();
+    populateBookSelect(); startStatusPoll();
+  } catch(e) { alert('Gagal memuat alkitab-tb.json.'); }
+}
+
+function populateBookSelect() {
+  const sel = document.getElementById('bookSelect');
+  alkitab.books.forEach(b => {
+    const o = document.createElement('option');
+    o.value = b.id; o.textContent = b.name + ' (' + b.abbr + ')';
+    sel.appendChild(o);
+  });
+}
+
+document.getElementById('bookSelect').addEventListener('change', function() {
+  const bookId = this.value; const chapSel = document.getElementById('chapterSelect'); const verSel = document.getElementById('verseSelect');
+  chapSel.innerHTML = '<option value="">Pasal</option>'; verSel.innerHTML = '<option value="">Ayat</option>';
+  chapSel.disabled = true; verSel.disabled = true;
+  if (!bookId) { doSearch(); return; }
+  const book = alkitab.books.find(b => b.id === bookId); if (!book) return;
+  Object.keys(book.verses).sort((a,b) => +a - +b).forEach(ch => {
+    const o = document.createElement('option'); o.value = ch; o.textContent = 'Pasal ' + ch; chapSel.appendChild(o);
+  });
+  chapSel.disabled = false; doSearch();
+});
+
+document.getElementById('chapterSelect').addEventListener('change', function() {
+  const bookId = document.getElementById('bookSelect').value; const ch = this.value; const verSel = document.getElementById('verseSelect');
+  verSel.innerHTML = '<option value="">Ayat</option>'; verSel.disabled = true;
+  if (!bookId || !ch) { doSearch(); return; }
+  const book = alkitab.books.find(b => b.id === bookId); if (!book || !book.verses[ch]) return;
+  Object.keys(book.verses[ch]).sort((a,b) => +a - +b).forEach(v => {
+    const o = document.createElement('option'); o.value = v; o.textContent = 'Ayat ' + v; verSel.appendChild(o);
+  });
+  verSel.disabled = false; doSearch();
+});
+
+document.getElementById('verseSelect').addEventListener('change', doSearch);
+document.getElementById('searchInput').addEventListener('input', debounce(doSearch, 280));
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+// --- LOGIKA BARU UNTUK RENTANG AYAT (CONTOH: YOH 3 1-10 ATAU YOH 3 1 10) ---
+function doSearch() {
+  let query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const bookId = document.getElementById('bookSelect').value;
+  const ch = document.getElementById('chapterSelect').value;
+  const ver = document.getElementById('verseSelect').value;
+  const list = document.getElementById('resultsList');
+  if (!alkitab) return;
+
+  let results = [];
+
+  // Regex fleksibel: Mendukung titik dua (:), spasi, tanda hubung (-) maupun spasi ganda untuk rentang ayat
+  // Contoh kecocokan: "yoh 3 1-10", "yoh 3:1-10", "yoh 3 1 10"
+  const rangeRegex = /^([1-3]?\s*[a-zA-Z\s\-]+)(?:[\s:]+(\d+))(?:[\s:]+(\d+))(?:\s*[\-\s]\s*(\d+))?$/;
+  const match = query.match(rangeRegex);
+
+  if (match && !bookId && !ch && !ver) {
+    const typedBook = match[1].trim(); 
+    const typedChap = match[2]; 
+    const startVerse = parseInt(match[3]);
+    const endVerse = match[4] ? parseInt(match[4]) : null;
+
+    const matchedBooks = alkitab.books.filter(b => 
+      b.abbr.toLowerCase() === typedBook || 
+      b.name.toLowerCase().startsWith(typedBook) || 
+      b.name.toLowerCase().includes(typedBook)
+    );
+
+    if (matchedBooks.length > 0) {
+      matchedBooks.forEach(book => {
+        if (book.verses[typedChap]) {
+          // Mengurutkan nomor ayat secara numerik
+          Object.keys(book.verses[typedChap]).sort((a,b) => +a - +b).forEach(v => {
+            const vNum = parseInt(v);
+            if (endVerse) {
+              // Jika format rentang (cth: 1-10)
+              if (vNum >= startVerse && vNum <= endVerse) {
+                results.push({ book, chapter: typedChap, verse: v, text: book.verses[typedChap][v] });
+              }
+            } else {
+              // Jika hanya satu ayat spesifik
+              if (vNum === startVerse) {
+                results.push({ book, chapter: typedChap, verse: v, text: book.verses[typedChap][v] });
+              }
+            }
+          });
+        }
+      });
+    }
+  }
+
+  // Fallback ke pencarian standar/kata kunci jika regex rentang tidak mendeteksi apa-apa
+  if (results.length === 0) {
+    // Regex standar lama untuk pencarian parsial biasa (cth: "Yoh 3")
+    const standardRegex = /^([1-3]?\s*[a-zA-Z\s\-]+)(?:\s+(\d+))?(?:[\s:]+(\d+))?$/;
+    const stdMatch = query.match(standardRegex);
+    
+    if (stdMatch && query.length >= 2 && !bookId && !ch && !ver) {
+      const typedBook = stdMatch[1].trim(); const typedChap = stdMatch[2]; const typedVerse = stdMatch[3];
+      const matchedBooks = alkitab.books.filter(b => b.abbr.toLowerCase() === typedBook || b.name.toLowerCase().startsWith(typedBook) || b.name.toLowerCase().includes(typedBook));
+      if (matchedBooks.length > 0) {
+        matchedBooks.forEach(book => {
+          Object.keys(book.verses).forEach(c => {
+            if (typedChap && c !== typedChap) return;
+            Object.keys(book.verses[c]).forEach(v => {
+              if (typedVerse && v !== typedVerse) return;
+              results.push({ book, chapter: c, verse: v, text: book.verses[c][v] });
+            });
+          });
+        });
+      }
+    }
+  }
+
+  // Jika masih kosong, cari berdasarkan pencarian kata teks di dalam Alkitab
+  if (results.length === 0) {
+    alkitab.books.forEach(book => {
+      if (bookId && book.id !== bookId) return;
+      Object.keys(book.verses).forEach(c => {
+        if (ch && c !== ch) return;
+        Object.keys(book.verses[c]).forEach(v => {
+          if (ver && v !== ver) return;
+          const text = book.verses[c][v];
+          if (query.length >= 3 && !text.toLowerCase().includes(query)) return;
+          if (!query && !bookId && !ch && !ver) return;
+          results.push({ book, chapter: c, verse: v, text });
+        });
+      });
+    });
+  }
+
+  if (results.length === 0) {
+    list.innerHTML = '<div class="empty-state">Tidak ada hasil. Coba kata kunci atau alamat lain.</div>';
+    return;
+  }
+
+  // Tampilkan daftar hasil filter ke panel kiri
+  list.innerHTML = '';
+  results.slice(0, 100).forEach(r => {
+    const div = document.createElement('div'); div.className = 'verse-item';
+    div.innerHTML = `<div class="verse-ref">${r.book.abbr} ${r.chapter}:${r.verse}</div><div class="verse-text">${r.text}</div>`;
+    div.addEventListener('click', () => selectVerse(r, div));
+    list.appendChild(div);
+  });
+}
+
+function selectVerse(r, el) {
+  document.querySelectorAll('.verse-item').forEach(i => i.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  
+  selectedVerse = r;
+  const ref = `${r.book.name} ${r.chapter}:${r.verse}`;
+  
+  document.getElementById('bigRef').textContent = ref;
+  document.getElementById('bigText').textContent = r.text;
+  document.getElementById('versePanel').classList.remove('empty');
+  
+  document.getElementById('ltRef').textContent = ref;
+  document.getElementById('ltText').textContent = r.text;
+  document.getElementById('ltPreview').classList.add('visible');
+
+  showOverlay();
+}
+
+function showOverlay() {
+  if (!selectedVerse) return;
+  const data = {
+    show: true,
+    ref: `${selectedVerse.book.name} ${selectedVerse.chapter}:${selectedVerse.verse}`,
+    text: selectedVerse.text,
+    theme: currentTheme,
+    ts: Date.now()
+  };
+  localStorage.setItem('alkitab_overlay', JSON.stringify(data));
+  updateStatus(true);
+  
+  const sec = parseInt(document.getElementById('autoHideSec').value);
+  if (sec > 0) { 
+    clearTimeout(autoHideTimer); 
+    autoHideTimer = setTimeout(hideOverlay, sec * 1000); 
+  }
+}
+
+function hideOverlay() {
+  localStorage.setItem('alkitab_overlay', JSON.stringify({ show: false, ts: Date.now() }));
+  document.getElementById('ltPreview').classList.remove('visible');
+  updateStatus(false);
+}
+
+function updateStatus(live) {
+  document.getElementById('statusDot').className = 'status-dot' + (live ? ' live' : '');
+  document.getElementById('statusLabel').textContent = live ? 'Overlay aktif' : 'Overlay tidak aktif';
+}
+
+function startStatusPoll() {
+  setInterval(() => {
+    try { const d = JSON.parse(localStorage.getItem('alkitab_overlay') || '{}'); updateStatus(d.show === true); } catch(e) {}
+  }, 1000);
+}
+
+function addToQueue() {
+  if (!selectedVerse) return;
+  queue.push({ ref: `${selectedVerse.book.name} ${selectedVerse.chapter}:${selectedVerse.verse}`, text: selectedVerse.text, verse: selectedVerse, id: Date.now() });
+  renderQueue();
+}
+
+function renderQueue() {
+  const list = document.getElementById('queueList');
+  if (queue.length === 0) { list.innerHTML = '<div class="empty-state" id="queueEmpty">Queue kosong.</div>'; return; }
+  list.innerHTML = '';
+  queue.forEach((item, i) => {
+    const div = document.createElement('div'); div.className = 'queue-item';
+    div.innerHTML = `<span class="queue-num">${i+1}</span><span class="queue-ref">${item.ref}</span><span class="queue-preview">${item.text}</span><button class="queue-del">✕</button>`;
+    
+    div.addEventListener('click', (e) => {
+      if (e.target.classList.contains('queue-del')) { queue.splice(i,1); renderQueue(); return; }
+      selectVerse(item.verse, null);
+    });
+    list.appendChild(div);
+  });
+}
+
+function setTheme(theme, el) {
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active'); currentTheme = theme;
+  if (selectedVerse) showOverlay();
+}
+
+loadData();
+</script>
+</body>
+</html>

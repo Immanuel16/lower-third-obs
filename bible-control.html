@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bible Verse Controller - Official TB Version</title>
+    <style>
+        body {
+            background-color: #181818;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            padding: 15px;
+            margin: 0;
+        }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 11px; text-transform: uppercase; margin-bottom: 6px; color: #aaa; letter-spacing: 1px; font-weight: bold; }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background: #282828;
+            border: 1px solid #404040;
+            color: #fff;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        input[type="text"]:focus { border-color: #ffaa00; outline: none; }
+        
+        .color-picker-wrapper { display: flex; align-items: center; gap: 10px; }
+        input[type="color"] { -webkit-appearance: none; border: none; width: 45px; height: 40px; border-radius: 6px; cursor: pointer; background: none; padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: 1px solid #404040; border-radius: 6px; }
+        
+        button { width: 100%; padding: 14px; background: #ffaa00; border: none; color: black; font-weight: bold; font-size: 13px; border-radius: 6px; cursor: pointer; margin-top: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        button:hover { background: #ffbb22; }
+        button:disabled { background: #555; color: #aaa; cursor: not-allowed; }
+        
+        #status-log { font-size: 12px; margin-top: 10px; color: #ffaa00; text-align: center; display: none; }
+    </style>
+</head>
+<body>
+
+    <h4 style="margin-top:0; color:#ffaa00; margin-bottom: 20px; letter-spacing: 0.5px;">📖 INSTAN ALKITAB TERJEMAHAN BARU (TB)</h4>
+    
+    <div class="form-group">
+        <label>Ketik Ayat (Contoh: Yohanes 3:16)</label>
+        <input type="text" id="input-ayat-lengkap" placeholder="Contoh: Yohanes 3:16 atau Matius 6:33">
+    </div>
+
+    <div class="form-group">
+        <label>Warna Tema Ayat</label>
+        <div class="color-picker-wrapper">
+            <input type="color" id="input-warna" value="#ffaa00">
+            <span style="font-size: 13px; color: #888;">Pilih warna aksen teks & border</span>
+        </div>
+    </div>
+
+    <button id="btn-submit" onclick="cariDanKirim()">Tampilkan Ayat</button>
+    
+    <div id="status-log">Sedang mencari ayat...</div>
+
+    <script>
+        async function cariDanKirim() {
+            const queryAyat = document.getElementById('input-ayat-lengkap').value.trim();
+            const warnaVal = document.getElementById('input-warna').value;
+            
+            const btn = document.getElementById('btn-submit');
+            const statusLog = document.getElementById('status-log');
+
+            if (!queryAyat) {
+                alert("Ketik referensi ayatnya dulu gan!");
+                return;
+            }
+
+            btn.disabled = true;
+            statusLog.style.display = "block";
+            statusLog.innerText = "🔍 Mengambil versi Terjemahan Baru (TB) asli...";
+
+            try {
+                // Kita bypass CORS menggunakan allorigins proxy untuk mengambil data mentah dari Alkitab.mobi (SABDA) resmi versi TB
+                const targetUrl = `https://alkitab.mobi/tb/search/${encodeURIComponent(queryAyat)}`;
+                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
+                
+                const response = await fetch(proxyUrl);
+                if (!response.ok) throw new Error("Gagal terhubung ke proxy server.");
+                
+                const wrapper = await response.json();
+                const htmlContent = wrapper.contents;
+
+                // Parsing HTML mentah yang didapat
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(htmlContent, 'text/html');
+                
+                // Mengambil elemen teks ayat dari alkitab.mobi
+                const pElements = doc.querySelectorAll('p');
+                let isiAyatBersih = "";
+                let referensiCantik = queryAyat;
+
+                // Cari elemen paragraf yang berisi teks alkitab (biasanya di bawah judul)
+                for (let p of pElements) {
+                    // Alkitab mobi membungkus link ayat di dalam <p>
+                    if (p.querySelector('a') && p.innerText.includes(':')) {
+                        // Menghapus nomor ayat/link di depan teks agar bersih
+                        const linkText = p.querySelector('a').innerText;
+                        isiAyatBersih = p.innerText.replace(linkText, "").trim();
+                        
+                        // Membuat format huruf kapital rapi untuk judul pasalnya
+                        referensiCantik = linkText.trim();
+                        break;
+                    }
+                }
+
+                if (!isiAyatBersih) {
+                    throw new Error("Ayat tidak ditemukan. Pastikan penulisan benar (Contoh: Yohanes 3:16).");
+                }
+
+                // Kirim payload final ke alkitab.html via localStorage Vercel
+                const payload = {
+                    isi: isiAyatBersih,
+                    pasal: referensiCantik,
+                    warna: warnaVal,
+                    timestamp: Date.now()
+                };
+
+                localStorage.setItem('bible_lt_trigger', JSON.stringify(payload));
+                
+                statusLog.innerText = "✅ Berhasil ditampilkan ke stream!";
+                setTimeout(() => { statusLog.style.display = "none"; }, 3000);
+
+            } catch (error) {
+                alert("Eror: " + error.message);
+                statusLog.innerText = "❌ Gagal memuat ayat.";
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
