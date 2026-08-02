@@ -59,16 +59,19 @@
     }
 
     /* ───── LOWER THIRD WRAPPER ───── */
-    .lt-wrapper {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      transform: translateY(100%);
-      opacity: 0;
-      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
-      will-change: transform, opacity;
-    }
+    .lt-wrapper{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:45px;
+
+    transform:translateY(100%);
+    opacity:0;
+
+    transition:
+        transform .55s cubic-bezier(.16,1,.3,1),
+        opacity .4s;
+}
 
     .lt-wrapper.show {
       transform: translateY(0);
@@ -82,19 +85,27 @@
     }
 
     /* ───── MAIN BAND ───── */
-    .lt-band {
-      background: linear-gradient(to right, var(--bg) 0%, var(--bg) 70%, transparent 100%);
-      padding: 22px 80px 26px 72px;
-      display: flex;
-      align-items: center;
-      /* UBAH DARI flex-start MENJADI center */
-      gap: 24px;
-      max-width: 1400px;
-    }
+    .lt-band{
+    background:linear-gradient(
+        to right,
+        var(--bg) 0%,
+        var(--bg) 70%,
+        transparent 100%
+    );
+     min-height:180px;
+
+    max-width:1500px;
+
+    padding:28px 70px 30px 60px;
+
+    display:flex;
+    align-items:center;
+    gap:24px;
+}
 
     .lt-mark {
-      width: 4px;
-      height: 75px;
+      width:6px;
+    height:90px;
       /* Ubah dari min-height ke height fix biar sama dengan logo */
       background: linear-gradient(to bottom, var(--accent), transparent);
       border-radius: 2px;
@@ -104,15 +115,19 @@
     }
 
     .lt-logo {
-      width: 75px;
-      height: 75px;
-      object-fit: cover;
-      border-radius: 8px;
+      width:90px;
+    height:90px;
+
+    border-radius:10px;
+
+    object-fit:cover;
+
+    flex-shrink:0;
+
+    box-shadow:0 6px 18px rgba(0,0,0,.45);
       border: 1px solid rgba(201, 168, 76, 0.3);
-      flex-shrink: 0;
       margin-top: 0;
       /* HAPUS ATAU NOL-KAN MARGIN TOP NYA */
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
     }
 
     .lt-content {
@@ -122,12 +137,12 @@
     /* Reference line */
     .lt-ref {
       font-family: 'DM Sans', sans-serif;
-      font-size: 20px;
+      font-size:24px;
+    letter-spacing:3px;
+    margin-bottom:12px;
       font-weight: 700;
-      letter-spacing: 3px;
       color: var(--accent);
       text-transform: uppercase;
-      margin-bottom: 8px;
       line-height: 1;
       display: flex;
       align-items: center;
@@ -146,28 +161,34 @@
     /* Bible text */
     .lt-text {
       font-family: 'Playfair Display', serif;
-      font-size: 32px;
+      font-size:40px;
+    line-height:1.45;
+
+    max-width:1080px;
+
+    text-shadow:0 2px 18px rgba(0,0,0,.8);
       font-weight: 600;
       color: var(--text);
-      line-height: 1.5;
-      max-width: 1100px;
       /* Diatur dikit biar gak nabrak badge */
-      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
     }
 
     /* Translation badge */
     .lt-badge {
       font-family: 'DM Sans', sans-serif;
-      font-size: 12px;
+      font-size:14px;
+
+    padding:5px 12px;
+
+    border-radius:5px;
+
+    letter-spacing:2px;
+
+    margin-left:40px;
       font-weight: 600;
-      letter-spacing: 2px;
       color: var(--accent);
       background: var(--sub);
       border: 1px solid rgba(201, 168, 76, 0.25);
-      border-radius: 4px;
-      padding: 3px 10px;
       text-transform: uppercase;
-      margin-left: auto;
       align-self: flex-start;
       margin-top: 6px;
       white-space: nowrap;
@@ -176,11 +197,11 @@
 
     /* Long verse: smaller font */
     .lt-text.long {
-      font-size: 26px;
+      font-size:36px; 
     }
 
     .lt-text.very-long {
-      font-size: 22px;
+      font-size: 30px;
     }
 
     /* Shimmer animation on appear */

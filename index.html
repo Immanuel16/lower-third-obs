@@ -1,148 +1,207 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Music Lower Third - Elegant Edition</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: transparent;
-            overflow: hidden;
-            font-family: 'Poppins', sans-serif;
-        }
-
         #lower-third {
             position: absolute;
-            bottom: 60px; /* Diangkat dikit biar gak mepet */
             left: 60px;
-            display: flex;
-            align-items: center;
-            height: 90px; /* UKURAN DIBESARKAN */
+            bottom: 60px;
+
+            width: 1280px;
+            height: 200px;
+
             opacity: 0;
-            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.5));
+
+            transition: all .8s cubic-bezier(.16, 1, .3, 1);
+
+            filter: drop-shadow(0 12px 30px rgba(0, 0, 0, .45));
         }
 
-        /* STATE ANIMASI (Slide up + Fade smooth) */
         #lower-third.hide {
-            transform: translateY(50px) scale(0.95);
+            transform: translateY(50px) scale(.95);
             opacity: 0;
         }
 
         #lower-third.show {
-            transform: translateY(0) scale(1);
+            transform: translateY(0);
             opacity: 1;
         }
 
-        /* Kotak Ikon Musik Berputar */
-        .music-icon {
-            /* Warna background ini nanti diganti dinamis lewat JS */
-            background: linear-gradient(135deg, #1db954, #121212); 
-            width: 90px;  /* UKURAN DIBESARKAN */
-            height: 90px; /* UKURAN DIBESARKAN */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 36px; /* Ikon lebih besar */
-            border-radius: 20px 0 0 20px; /* Smooth corners */
+        .top-bar {
             position: relative;
-            z-index: 2;
+            height: 120px;
         }
 
-        /* Efek putaran halus pada emoji musik */
-        .music-icon span {
-            display: inline-block;
-            animation: rotateDisk 4s linear infinite;
-        }
+        .top-bg {
+            position: absolute;
 
-        /* Kotak Teks Sleek Glassmorphism */
-        .content-box {
-            background: rgba(18, 18, 18, 0.85); /* Lebih gelap & mewah */
-            backdrop-filter: blur(20px); /* Efek kaca lebih tebal */
-            -webkit-backdrop-filter: blur(20px);
-            padding: 0 35px;
+            left: -35px;
+            top: 0;
+
+            width: 100%;
             height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            border-radius: 0 20px 20px 0;
-            border: 1px solid rgba(255,255,255,0.08);
-            border-left: none;
-            min-width: 280px; /* Lebar minimum ditambah */
-            box-sizing: border-box;
+
+            background: #20273B;
+
+            clip-path: polygon(40px 0,
+                    100% 0,
+                    calc(100% - 55px) 100%,
+                    0 100%);
         }
 
-        .main-text {
-            color: #ffffff;
-            font-size: 24px; /* FONT DIBESARKAN */
-            font-weight: 700;
-            line-height: 1.2;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            letter-spacing: -0.5px;
+        .bottom-bar {
+
+            position: relative;
+
+            height: 82px;
+
+            margin-top: -5px;
         }
 
-        .sub-text {
-            /* Warna teks ini diganti dinamis sesuai pilihan warna input */
-            color: #1db954; 
-            font-size: 16px; /* FONT DIBESARKAN */
-            font-weight: 600;
-            margin-top: 4px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        .bottom-bg {
+
+            position: absolute;
+
+            left: 0;
+
+            width: 820px;
+
+            height: 100%;
+
+            background: white;
+
+            clip-path: polygon(45px 0,
+                    100% 0,
+                    calc(100% - 60px) 100%,
+                    0 100%);
         }
 
-        /* Animasi kaset berputar elegan */
-        @keyframes rotateDisk {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        .logo {
+    position: absolute;
+    left: 80px;
+    top: 20px;
+
+    width: 140px;
+    height: 140px;
+
+    overflow: hidden;
+    border-radius: 50%;
+
+    z-index: 100;
+}
+
+.logo img{
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+    object-position:center;
+
+    border-radius:50%;
+
+    display:block;
+}
+
+        .title {
+            position: absolute;
+            left: 310px;
+            top: 20px;
+            z-index: 20;
+        }
+
+        .title span {
+
+            font-size: 56px;
+
+            color: #fff;
+
+            font-weight: 400;
+
+            letter-spacing: .5px;
+        }
+
+        .artist {
+
+            position: absolute;
+
+            left: 320px;
+
+            top: 20px;
+        }
+
+        .artist span {
+
+            font-size: 32px;
+
+            font-style: italic;
+
+            color: #222;
+
+            letter-spacing: 1px;
         }
     </style>
 </head>
+
 <body>
 
     <div id="lower-third" class="hide">
-        <div id="icon-bg" class="music-icon"><span>🎵</span></div>
-        <div class="content-box">
-            <div id="text-lagu" class="main-text">Judul Lagu</div>
-            <div id="text-artist" class="sub-text">Nama Artist</div>
+
+        <div class="top-bar">
+            <div class="top-bg"></div>
+
+            <div class="logo">
+                <img id="logo-image" src="./alkitab/LOGO RAYON.png" alt="Logo">
+            </div>
+
+            <div class="title">
+                <span id="text-lagu">Judul Lagu</span>
+            </div>
         </div>
+
+        <div class="bottom-bar">
+            <div class="bottom-bg"></div>
+
+            <div class="artist">
+                <span id="text-artist">Nama Artis</span>
+            </div>
+        </div>
+
     </div>
 
     <script>
-    const element = document.getElementById('lower-third');
-    const textLagu = document.getElementById('text-lagu');
-    const textArtist = document.getElementById('text-artist');
-    const iconBg = document.getElementById('icon-bg');
+        const element = document.getElementById('lower-third');
+        const textLagu = document.getElementById('text-lagu');
+        const textArtist = document.getElementById('text-artist');
 
-    function triggerOverlay(lagu, artist, warna) {
-        textLagu.innerText = lagu;
-        textArtist.innerText = artist;
-        
-        // Mengubah warna tema secara dinamis sesuai input control.html
-        textArtist.style.color = warna;
-        iconBg.style.background = `linear-gradient(135deg, ${warna}, #121212)`;
+        function triggerOverlay(lagu, artist, warna) {
+            textLagu.innerText = lagu;
+            textArtist.innerText = artist;
 
-        element.className = 'show';
-        
-        // Sembunyi setelah 6 detik
-        setTimeout(() => {
-            element.className = 'hide';
-        }, 6000); 
-    }
+            // Mengubah warna tema secara dinamis sesuai input control.html
+            // textArtist.style.color = warna;
 
-    // Nangkap data dari Vercel localStorage
-    window.addEventListener('storage', (event) => {
-        if (event.key === 'music_lt_trigger') {
-            const data = JSON.parse(event.newValue);
-            // Menerima parameter lagu, artist, dan warna baru
-            triggerOverlay(data.lagu, data.artist, data.warna);
+            element.className = 'show';
+
+            // Sembunyi setelah 6 detik
+            // setTimeout(() => {
+            //     element.className = 'hide';
+            // }, 6000);
         }
-    });
-</script>
+        console.log(localStorage.getItem("music_lt_trigger"))
+
+        // Nangkap data dari Vercel localStorage
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'music_lt_trigger') {
+                const data = JSON.parse(event.newValue);
+                // Menerima parameter lagu, artist, dan warna baru
+                triggerOverlay(data.lagu, data.artist, data.warna);
+            }
+        });
+    </script>
 </body>
+
 </html>
