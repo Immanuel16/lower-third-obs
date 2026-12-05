@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Speaker Lower Third — Overlay</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      background: transparent !important;
+      overflow: hidden;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .lt-wrapper {
+      position: absolute;
+      bottom: 64px;
+      left: 52px;
+      width: 1810px;
+      transform: translateY(48px);
+      opacity: 0;
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+      will-change: transform, opacity;
+    }
+
+    .lt-wrapper.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ───── ORNAMENT PNG ───── */
+    .lt-ornament {
+      position: absolute;
+      left: 0;
+      top: -175px;
+      width: 100%;
+      height: auto;
+      z-index: 3;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+    }
+
+    /* ───── STACKED SLANTED BARS ───── */
+    .lt-bars {
+      margin-left: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    /* Top Bar: Judul Khotbah */
+    .bar-title-wrap {
+      position: relative;
+      z-index: 2;
+      min-width: 960px;
+      max-width: 1480px;
+      padding: 2px;
+      background: linear-gradient(90deg, #b8862d, #f5d16c 45%, #c9922b);
+      clip-path: polygon(0 0, calc(100% - 48px) 0, 100% 100%, 0 100%);
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+    }
+
+    .bar-title {
+      background: linear-gradient(90deg, #6b1508 0%, #9b2a0c 55%, #5c1208 100%);
+      padding: 20px 85px 20px 185px;
+      clip-path: polygon(0 0, calc(100% - 46px) 0, 100% 100%, 0 100%);
+    }
+
+    .lt-title {
+      color: #ffffff;
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Bottom Bar: Nama Pembicara */
+    .bar-speaker-wrap {
+      position: relative;
+      z-index: 1;
+      margin-top: -2px;
+      min-width: 620px;
+      max-width: 1120px;
+      padding: 0 2px 2px 0;
+      background: linear-gradient(90deg, #b8862d, #f5d16c 50%, #c9922b);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 0 100%);
+    }
+
+    .bar-speaker {
+      background: linear-gradient(90deg, #3c0707 0%, #631010 60%, #440808 100%);
+      padding: 13px 72px 13px 185px;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 33px) 100%, 0 100%);
+    }
+
+    .lt-speaker {
+      color: #f5f0e8;
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="lt-wrapper" id="ltWrapper">
+    <img src="Lower_Third_KHOTBAH.png" alt="Ornamen" class="lt-ornament">
+
+    <div class="lt-bars">
+      <div class="bar-title-wrap">
+        <div class="bar-title">
+          <div class="lt-title" id="ltTitle">Menaruh pikiran dan perasaan Kristus</div>
+        </div>
+      </div>
+
+      <div class="bar-speaker-wrap">
+        <div class="bar-speaker">
+          <div class="lt-speaker" id="ltSpeaker">Pdt. Andy Markus</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const wrapper = document.getElementById('ltWrapper');
+    const titleEl = document.getElementById('ltTitle');
+    const speakerEl = document.getElementById('ltSpeaker');
+    let currentTs = null;
+    let hideTimer = null;
+
+    function applyData(data) {
+      if (!data || data.ts === currentTs) return;
+      currentTs = data.ts;
+      clearTimeout(hideTimer);
+
+      if (data.show) {
+        titleEl.textContent = data.title || '';
+        speakerEl.textContent = data.speaker || '';
+        wrapper.classList.remove('show');
+        void wrapper.offsetWidth;
+        wrapper.classList.add('show');
+
+        if (data.duration > 0) {
+          hideTimer = setTimeout(() => wrapper.classList.remove('show'), data.duration * 1000);
+        }
+      } else {
+        wrapper.classList.remove('show');
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'speaker_lt_trigger' && e.newValue) {
+        try { applyData(JSON.parse(e.newValue)); } catch (err) { }
+      }
+    });
+
+    setInterval(() => {
+      try {
+        const raw = localStorage.getItem('speaker_lt_trigger');
+        if (raw) applyData(JSON.parse(raw));
+      } catch (err) { }
+    }, 250);
+  </script>
+</body>
+
+</html>

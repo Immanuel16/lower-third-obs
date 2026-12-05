@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Speaker Controller — OBS Dock</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #141418;
+      color: #f0ece4;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 16px;
+      margin: 0;
+    }
+    h4 {
+      margin: 0 0 16px;
+      color: #f5d16c;
+      font-size: 13px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .form-group { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: #9a96a6;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      background: #202028;
+      border: 1px solid #343442;
+      color: #fff;
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: #f5d16c; }
+    .btn-row { display: flex; gap: 8px; margin-top: 6px; }
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-show { background: #c9922b; color: #121214; }
+    .btn-show:hover { background: #e2ab40; }
+    .btn-hide { background: transparent; color: #e05252; border: 1px solid #e05252; flex: 0.6; }
+    .btn-hide:hover { background: rgba(224, 82, 82, 0.12); }
+  </style>
+</head>
+
+<body>
+  <h4>Lower Third Pembicara</h4>
+
+  <div class="form-group">
+    <label>Judul Khotbah / Tema</label>
+    <input type="text" id="input-title" placeholder="Contoh: Menaruh pikiran dan perasaan Kristus">
+  </div>
+
+  <div class="form-group">
+    <label>Nama Pembicara</label>
+    <input type="text" id="input-speaker" placeholder="Contoh: Pdt. Andy Markus">
+  </div>
+
+  <div class="form-group">
+    <label>Auto-Hide (Detik, 0 = Tetap Tampil)</label>
+    <input type="number" id="input-duration" value="8" min="0" max="120">
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-show" onclick="tampilkan()">Tampilkan</button>
+    <button class="btn-hide" onclick="sembunyikan()">Sembunyikan</button>
+  </div>
+
+  <script>
+    function tampilkan() {
+      const payload = {
+        show: true,
+        title: document.getElementById('input-title').value.trim() || 'Judul Khotbah',
+        speaker: document.getElementById('input-speaker').value.trim() || 'Pembicara',
+        duration: parseInt(document.getElementById('input-duration').value) || 0,
+        ts: Date.now()
+      };
+      localStorage.setItem('speaker_lt_trigger', JSON.stringify(payload));
+    }
+
+    function sembunyikan() {
+      localStorage.setItem('speaker_lt_trigger', JSON.stringify({ show: false, ts: Date.now() }));
+    }
+  </script>
+</body>
+
+</html>

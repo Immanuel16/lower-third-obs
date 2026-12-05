@@ -4,9 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Alkitab TB — Overlay</title>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;600;700&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -20,53 +18,18 @@
       height: 1080px;
       background: transparent !important;
       overflow: hidden;
-    }
-
-    /* ───── THEMES ───── */
-    body.theme-dark {
-      --bg: rgba(8, 8, 12, 0.96);
-      --accent: #c9a84c;
-      --text: #f5f2ec;
-      --sub: rgba(201, 168, 76, 0.15);
-    }
-
-    body.theme-purple {
-      --bg: rgba(12, 8, 28, 0.96);
-      --accent: #a78cfa;
-      --text: #f0ecff;
-      --sub: rgba(167, 140, 250, 0.12);
-    }
-
-    body.theme-forest {
-      --bg: rgba(6, 18, 10, 0.96);
-      --accent: #52c87a;
-      --text: #ecfff2;
-      --sub: rgba(82, 200, 122, 0.12);
-    }
-
-    body.theme-light {
-      --bg: rgba(240, 237, 232, 0.97);
-      --accent: #7a5c2e;
-      --text: #1a1510;
-      --sub: rgba(122, 92, 46, 0.10);
-    }
-
-    body {
-      --bg: rgba(8, 8, 12, 0.96);
-      --accent: #c9a84c;
-      --text: #f5f2ec;
-      --sub: rgba(201, 168, 76, 0.15);
+      font-family: 'DM Sans', sans-serif;
     }
 
     /* ───── LOWER THIRD WRAPPER ───── */
     .lt-wrapper {
       position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      transform: translateY(100%);
+      bottom: 40px;
+      left: 40px;
+      width: 1850px;
+      transform: translateY(48px);
       opacity: 0;
-      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
       will-change: transform, opacity;
     }
 
@@ -75,157 +38,92 @@
       opacity: 1;
     }
 
-    /* ───── ACCENT BAR ───── */
-    .accent-bar {
-      height: 3px;
-      background: linear-gradient(to right, var(--accent) 0%, rgba(201, 168, 76, 0.2) 70%, transparent 100%);
-    }
-
-    /* ───── MAIN BAND ───── */
+    /* ───── RED GRADIENT BAND ───── */
     .lt-band {
-      background: linear-gradient(to right, var(--bg) 0%, var(--bg) 70%, transparent 100%);
-      padding: 22px 80px 26px 72px;
+      position: relative;
+      margin-left: 10px;
+      min-height: 310px;
+      padding: 38px 80px 42px 350px;
+      border-radius: 20px 0 0 20px;
+      background: linear-gradient(
+        90deg,
+        rgba(128, 10, 12, 0.96) 0%,
+        rgba(154, 18, 20, 0.92) 55%,
+        rgba(136, 12, 14, 0.62) 86%,
+        rgba(136, 12, 14, 0) 100%
+      );
       display: flex;
-      align-items: center;
-      /* UBAH DARI flex-start MENJADI center */
-      gap: 24px;
-      max-width: 1400px;
+      flex-direction: column;
+      justify-content: center;
     }
 
-    .lt-mark {
-      width: 4px;
-      height: 75px;
-      /* Ubah dari min-height ke height fix biar sama dengan logo */
-      background: linear-gradient(to bottom, var(--accent), transparent);
-      border-radius: 2px;
-      flex-shrink: 0;
-      margin-top: 0;
-      /* HAPUS ATAU NOL-KAN MARGIN TOP NYA */
+    /* ───── CHRISTMAS ORNAMENT ───── */
+    .lt-ornament {
+      position: absolute;
+      left: -90px;
+      top: -200px;
+      width: 100%;
+      height: auto;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
     }
 
-    .lt-logo {
-      width: 75px;
-      height: 75px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid rgba(201, 168, 76, 0.3);
-      flex-shrink: 0;
-      margin-top: 0;
-      /* HAPUS ATAU NOL-KAN MARGIN TOP NYA */
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-    }
-
-    .lt-content {
-      flex: 1;
-    }
-
-    /* Reference line */
     .lt-ref {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 3px;
-      color: var(--accent);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .lt-ref::after {
-      content: '';
       display: inline-block;
-      height: 1px;
-      width: 60px;
-      background: var(--accent);
-      opacity: 0.4;
-    }
-
-    /* Bible text */
-    .lt-text {
-      font-family: 'Playfair Display', serif;
-      font-size: 32px;
-      font-weight: 600;
-      color: var(--text);
-      line-height: 1.5;
-      max-width: 1100px;
-      /* Diatur dikit biar gak nabrak badge */
-      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
-    }
-
-    /* Translation badge */
-    .lt-badge {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 2px;
-      color: var(--accent);
-      background: var(--sub);
-      border: 1px solid rgba(201, 168, 76, 0.25);
-      border-radius: 4px;
-      padding: 3px 10px;
+      width: fit-content;
+      font-size: 74px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
-      margin-left: auto;
-      align-self: flex-start;
-      margin-top: 6px;
-      white-space: nowrap;
-      flex-shrink: 0;
+      line-height: 1.1;
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, #fff9d6 0%, #f7cf52 46%, #d4941a 54%, #ffe894 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
     }
 
-    /* Long verse: smaller font */
-    .lt-text.long {
-      font-size: 26px;
+    .lt-text {
+      font-size: 54px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.32;
+      max-width: 1440px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
     }
 
-    .lt-text.very-long {
-      font-size: 22px;
-    }
+    .lt-text.long { font-size: 46px; }
+    .lt-text.very-long { font-size: 40px; }
 
-    /* Shimmer animation on appear */
-    @keyframes shimmer {
+    @keyframes fadeSlide {
       0% {
         opacity: 0;
         transform: translateX(-12px);
       }
-
       100% {
         opacity: 1;
         transform: translateX(0);
       }
     }
 
-    .lt-wrapper.show .lt-logo {
-      animation: shimmer 0.5s 0.15s both;
-      /* Logo meluncur tipis duluan */
-    }
-
     .lt-wrapper.show .lt-ref {
-      animation: shimmer 0.5s 0.25s both;
+      animation: fadeSlide 0.45s 0.15s both;
     }
 
     .lt-wrapper.show .lt-text {
-      animation: shimmer 0.5s 0.4s both;
+      animation: fadeSlide 0.45s 0.28s both;
     }
   </style>
 </head>
 
-<body class="theme-dark">
-
+<body>
   <div class="lt-wrapper" id="ltWrapper">
-    <div class="accent-bar"></div>
+    <img src="ornamen_bible.png" alt="Ornamen Natal" class="lt-ornament">
+
     <div class="lt-band">
-      <div class="lt-mark"></div>
-
-      <!-- LOGO DIINJEKSI DI SINI GAN -->
-      <img src="LOGO RAYON.png" alt="Logo" class="lt-logo">
-
-      <div class="lt-content">
-        <div class="lt-ref" id="ltRef">Yohanes 3:16</div>
-        <div class="lt-text" id="ltText">Karena begitu besar kasih Allah akan dunia ini…</div>
-      </div>
-      <div class="lt-badge">TB</div>
+      <div class="lt-ref" id="ltRef">AMSAL 17:22</div>
+      <div class="lt-text" id="ltText">Hati yang gembira adalah obat yang manjur, tetapi semangat yang patah mengeringkan tulang.</div>
     </div>
   </div>
 
@@ -234,10 +132,6 @@
     const wrapper = document.getElementById('ltWrapper');
     const refEl = document.getElementById('ltRef');
     const textEl = document.getElementById('ltText');
-
-    function applyTheme(theme) {
-      document.body.className = 'theme-' + (theme || 'dark');
-    }
 
     function updateTextSize(text) {
       textEl.classList.remove('long', 'very-long');
@@ -257,8 +151,6 @@
           refEl.textContent = data.ref || '';
           textEl.textContent = data.text || '';
           updateTextSize(data.text || '');
-          applyTheme(data.theme);
-          // Re-trigger animation
           wrapper.classList.remove('show');
           void wrapper.offsetWidth;
           wrapper.classList.add('show');

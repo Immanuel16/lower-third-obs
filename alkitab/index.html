@@ -341,7 +341,7 @@ let alkitab = null; let selectedVerse = null; let queue = []; let currentTheme =
 
 async function loadData() {
   try {
-    const r = await fetch('alkitab/alkitab-tb.json');
+    const r = await fetch('alkitab-tb.json');
     alkitab = await r.json();
     populateBookSelect(); startStatusPoll();
   } catch(e) { alert('Gagal memuat alkitab-tb.json.'); }
